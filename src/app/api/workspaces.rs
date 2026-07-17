@@ -45,7 +45,7 @@ impl App {
                 self.focused_pane_cwd_in_workspace(ws_idx)
                     .or_else(|| self.seed_cwd_from_workspace(ws_idx))
             });
-            self.resolve_new_terminal_cwd(follow_cwd)
+            self.resolve_new_workspace_cwd(follow_cwd)
         });
         let extra_env = match super::env::normalize_launch_env(params.env) {
             Ok(env) => env,

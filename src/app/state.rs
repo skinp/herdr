@@ -1484,6 +1484,9 @@ pub struct AppState {
     pub default_shell: String,
     pub shell_mode: crate::config::ShellModeConfig,
     pub new_terminal_cwd: NewTerminalCwdConfig,
+    pub new_pane_cwd: NewTerminalCwdConfig,
+    pub new_tab_cwd: NewTerminalCwdConfig,
+    pub new_workspace_cwd: NewTerminalCwdConfig,
     pub pane_scrollback_limit_bytes: usize,
     #[allow(dead_code)] // kept for backward compat; palette.accent is the source of truth
     pub accent: Color,
@@ -1848,6 +1851,9 @@ impl AppState {
             default_shell: String::new(),
             shell_mode: crate::config::ShellModeConfig::Auto,
             new_terminal_cwd: NewTerminalCwdConfig::Follow,
+            new_pane_cwd: NewTerminalCwdConfig::Follow,
+            new_tab_cwd: NewTerminalCwdConfig::Follow,
+            new_workspace_cwd: NewTerminalCwdConfig::Follow,
             pane_scrollback_limit_bytes: crate::config::DEFAULT_SCROLLBACK_LIMIT_BYTES,
             accent: Color::Cyan,
             sound: SoundConfig {

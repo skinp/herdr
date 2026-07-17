@@ -237,8 +237,15 @@ pub struct TerminalConfig {
     pub default_shell: String,
     /// Startup mode for new interactive pane shells.
     pub shell_mode: ShellModeConfig,
-    /// CWD policy for new interactive panes, tabs, and workspaces.
+    /// Base CWD policy for new interactive panes, tabs, and workspaces.
+    /// Per-surface fields below override it for a specific action when set.
     pub new_cwd: NewTerminalCwdConfig,
+    /// Overrides `new_cwd` for new panes (splits). Falls back to `new_cwd` when unset.
+    pub new_pane_cwd: Option<NewTerminalCwdConfig>,
+    /// Overrides `new_cwd` for new tabs. Falls back to `new_cwd` when unset.
+    pub new_tab_cwd: Option<NewTerminalCwdConfig>,
+    /// Overrides `new_cwd` for new workspaces. Falls back to `new_cwd` when unset.
+    pub new_workspace_cwd: Option<NewTerminalCwdConfig>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -1186,6 +1193,35 @@ new_cwd = "~/Projects"
         assert_eq!(
             config.terminal.new_cwd,
             NewTerminalCwdConfig::Path("~/Projects".into())
+        );
+    }
+
+    #[test]
+    fn terminal_per_surface_cwd_overrides_default_none_and_parse() {
+        let default_config = Config::default();
+        assert_eq!(default_config.terminal.new_pane_cwd, None);
+        assert_eq!(default_config.terminal.new_tab_cwd, None);
+        assert_eq!(default_config.terminal.new_workspace_cwd, None);
+
+        let config: Config = toml::from_str(
+            r#"
+[terminal]
+new_cwd = "follow"
+new_tab_cwd = "home"
+new_workspace_cwd = "home"
+"#,
+        )
+        .unwrap();
+        assert_eq!(config.terminal.new_cwd, NewTerminalCwdConfig::Follow);
+        // Unset override stays None so it falls back to new_cwd at apply time.
+        assert_eq!(config.terminal.new_pane_cwd, None);
+        assert_eq!(
+            config.terminal.new_tab_cwd,
+            Some(NewTerminalCwdConfig::Home)
+        );
+        assert_eq!(
+            config.terminal.new_workspace_cwd,
+            Some(NewTerminalCwdConfig::Home)
         );
     }
 

@@ -61,6 +61,18 @@ impl App {
         resolve_new_terminal_cwd(&self.state.new_terminal_cwd, follow_cwd)
     }
 
+    pub(super) fn resolve_new_pane_cwd(&self, follow_cwd: Option<PathBuf>) -> PathBuf {
+        resolve_new_terminal_cwd(&self.state.new_pane_cwd, follow_cwd)
+    }
+
+    pub(super) fn resolve_new_tab_cwd(&self, follow_cwd: Option<PathBuf>) -> PathBuf {
+        resolve_new_terminal_cwd(&self.state.new_tab_cwd, follow_cwd)
+    }
+
+    pub(super) fn resolve_new_workspace_cwd(&self, follow_cwd: Option<PathBuf>) -> PathBuf {
+        resolve_new_terminal_cwd(&self.state.new_workspace_cwd, follow_cwd)
+    }
+
     pub(super) fn workspace_creation_source(&self) -> Option<usize> {
         if self.state.mode == Mode::Navigate
             && self.state.workspaces.get(self.state.selected).is_some()

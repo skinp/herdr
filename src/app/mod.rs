@@ -633,6 +633,21 @@ impl App {
             default_shell: config.terminal.default_shell.clone(),
             shell_mode: config.terminal.shell_mode,
             new_terminal_cwd: config.terminal.new_cwd.clone(),
+            new_pane_cwd: config
+                .terminal
+                .new_pane_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone()),
+            new_tab_cwd: config
+                .terminal
+                .new_tab_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone()),
+            new_workspace_cwd: config
+                .terminal
+                .new_workspace_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone()),
             pane_scrollback_limit_bytes: config.advanced.scrollback_limit_bytes,
             accent: crate::config::parse_color(&config.ui.accent),
             sound: config.ui.sound.clone(),
@@ -1489,6 +1504,21 @@ impl App {
             self.state.default_shell = config.terminal.default_shell.clone();
             self.state.shell_mode = config.terminal.shell_mode;
             self.state.new_terminal_cwd = config.terminal.new_cwd.clone();
+            self.state.new_pane_cwd = config
+                .terminal
+                .new_pane_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone());
+            self.state.new_tab_cwd = config
+                .terminal
+                .new_tab_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone());
+            self.state.new_workspace_cwd = config
+                .terminal
+                .new_workspace_cwd
+                .clone()
+                .unwrap_or_else(|| config.terminal.new_cwd.clone());
         }
 
         if !invalid_section("worktrees") {
@@ -3704,6 +3734,49 @@ mod tests {
         );
 
         assert_eq!(cwd, std::path::PathBuf::from("/tmp/herdr-fixed"));
+    }
+
+    #[test]
+    fn per_surface_cwd_falls_back_to_new_cwd_when_unset() {
+        use crate::config::NewTerminalCwdConfig;
+
+        let mut config = Config::default();
+        config.terminal.new_cwd = NewTerminalCwdConfig::Home;
+        // Only the pane surface overrides the base; tab/workspace stay unset.
+        config.terminal.new_pane_cwd = Some(NewTerminalCwdConfig::Follow);
+
+        let (_api_tx, api_rx) = tokio::sync::mpsc::unbounded_channel();
+        let app = App::new(&config, true, None, api_rx, crate::api::EventHub::default());
+
+        assert_eq!(app.state.new_terminal_cwd, NewTerminalCwdConfig::Home);
+        assert_eq!(app.state.new_pane_cwd, NewTerminalCwdConfig::Follow);
+        // Unset overrides fall back to new_cwd.
+        assert_eq!(app.state.new_tab_cwd, NewTerminalCwdConfig::Home);
+        assert_eq!(app.state.new_workspace_cwd, NewTerminalCwdConfig::Home);
+    }
+
+    #[test]
+    fn resolve_per_surface_cwd_uses_matching_policy() {
+        use crate::config::NewTerminalCwdConfig;
+
+        let mut app = test_app();
+        app.state.new_pane_cwd = NewTerminalCwdConfig::Follow;
+        app.state.new_tab_cwd = NewTerminalCwdConfig::Path("/tmp/herdr-tab".into());
+        app.state.new_workspace_cwd = NewTerminalCwdConfig::Path("/tmp/herdr-ws".into());
+
+        let source = std::path::PathBuf::from("/tmp/herdr-source");
+
+        // Pane follows the source pane cwd.
+        assert_eq!(app.resolve_new_pane_cwd(Some(source.clone())), source);
+        // Tab and workspace ignore the source and use their own fixed policy.
+        assert_eq!(
+            app.resolve_new_tab_cwd(Some(source.clone())),
+            std::path::PathBuf::from("/tmp/herdr-tab")
+        );
+        assert_eq!(
+            app.resolve_new_workspace_cwd(Some(source)),
+            std::path::PathBuf::from("/tmp/herdr-ws")
+        );
     }
 
     #[test]

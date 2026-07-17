@@ -79,6 +79,17 @@ new_cwd = "follow"
 
 `new_cwd = "follow"` keeps the default behavior and inherits the source pane or workspace. When there is no source workspace, Herdr starts in `$HOME`. Use `"home"` to always start in `$HOME`, `"current"` to use Herdr's process directory, or a fixed path such as `"~/Projects"`. Explicit `--cwd` values from the CLI or socket API still take precedence.
 
+Override `new_cwd` for a specific action with `new_pane_cwd`, `new_tab_cwd`, and `new_workspace_cwd`. Each accepts the same values as `new_cwd` and, when unset, falls back to `new_cwd`. This lets new splits keep following the focused pane while new tabs or workspaces open somewhere fixed:
+
+```toml
+[terminal]
+new_cwd = "follow"          # splits inherit the focused pane's directory
+new_tab_cwd = "home"        # new tabs open in $HOME
+new_workspace_cwd = "home"  # new workspaces open in $HOME
+```
+
+These apply to both the keyboard shortcuts and the matching mouse affordances (the `+` tab button, the new-workspace button, and pane splits).
+
 ## Worktrees
 
 Set the root directory Herdr uses for Git worktree checkouts created from the sidebar:

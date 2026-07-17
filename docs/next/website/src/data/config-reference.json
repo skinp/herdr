@@ -163,7 +163,43 @@
           "key": "terminal.new_cwd",
           "type": "enum",
           "default": "\"follow\"",
-          "description": "CWD policy for new interactive panes, tabs, and workspaces.",
+          "description": "Base CWD policy for new interactive panes, tabs, and workspaces.",
+          "values": [
+            "follow",
+            "home",
+            "current",
+            "path"
+          ]
+        },
+        {
+          "key": "terminal.new_pane_cwd",
+          "type": "enum",
+          "default": "(inherits new_cwd)",
+          "description": "Overrides new_cwd for new panes (splits). Falls back to new_cwd when unset.",
+          "values": [
+            "follow",
+            "home",
+            "current",
+            "path"
+          ]
+        },
+        {
+          "key": "terminal.new_tab_cwd",
+          "type": "enum",
+          "default": "(inherits new_cwd)",
+          "description": "Overrides new_cwd for new tabs. Falls back to new_cwd when unset.",
+          "values": [
+            "follow",
+            "home",
+            "current",
+            "path"
+          ]
+        },
+        {
+          "key": "terminal.new_workspace_cwd",
+          "type": "enum",
+          "default": "(inherits new_cwd)",
+          "description": "Overrides new_cwd for new workspaces. Falls back to new_cwd when unset.",
           "values": [
             "follow",
             "home",
